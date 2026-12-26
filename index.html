@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="英语专业星标八级词汇标注器：内置 4028 条专八词表，标注文章中的重点词汇并即时查询释义。">
+<title>专八星标词汇 · 标注与查询</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">✦</span>
+    <div>
+      <h1>专八星标词汇 <span class="sep">·</span> 标注与查询</h1>
+      <p id="brandSub">词表加载中…</p>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="navbtn active" data-view="mark">标注文章</button>
+    <button class="navbtn" data-view="lookup">查词</button>
+    <button class="navbtn" data-view="star">收藏 <span id="starBadge" class="badge" hidden>0</span></button>
+    <button class="navbtn" id="btnSettings">设置</button>
+    <button class="navbtn" id="btnHelp">帮助</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= 标注 ================= -->
+  <section class="view" id="view-mark">
+    <div class="grid">
+      <div class="col-main">
+        <div class="card">
+          <div class="card-head">
+            <h2><span class="step">1</span> 放入文章</h2>
+            <span class="hint">拖放文件到框内，或直接粘贴文字</span>
+          </div>
+          <div id="dropzone" class="dropzone" role="button" tabindex="0">
+            <input type="file" id="fileInput" multiple hidden
+              accept=".txt,.text,.md,.markdown,.csv,.log,.html,.htm,.docx,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.gif">
+            <div class="dz-icon">⇪</div>
+            <p><b>点击选择文件</b> 或把文件拖到这里</p>
+            <p class="muted">TXT / MD / DOCX / PDF / 图片截图（OCR）· 可一次选多个</p>
+          </div>
+          <div id="fileChips" class="chips" hidden></div>
+          <textarea id="textInput" spellcheck="false"
+            placeholder="在这里粘贴英文文章；也可以从上方上传文件，文字会自动填入…"></textarea>
+          <div class="row">
+            <button id="btnMark" class="btn primary">开始标注</button>
+            <button id="btnSample" class="btn ghost">载入示例</button>
+            <button id="btnClear" class="btn ghost">清空</button>
+            <span id="extractStatus" class="status"></span>
+          </div>
+        </div>
+
+        <div class="card" id="resultCard" hidden>
+          <div class="card-head">
+            <h2><span class="step">2</span> 标注结果</h2>
+            <div class="tools">
+              <label class="toggle"><input type="checkbox" id="optHighlight" checked> 高亮</label>
+              <label class="toggle"><input type="checkbox" id="optOnlyHits"> 仅看命中句</label>
+              <select id="optFont" class="mini" title="正文字号">
+                <option value="15">字号 15</option>
+                <option value="17" selected>字号 17</option>
+                <option value="19">字号 19</option>
+              </select>
+              <button id="btnExport" class="btn ghost small">导出 ▾</button>
+              <button id="btnAiNote" class="btn ghost small" hidden>AI 讲解笔记</button>
+            </div>
+          </div>
+          <div id="statBar" class="statbar"></div>
+          <article id="markedText" class="marked"></article>
+          <div id="emptyResult" class="empty" hidden>这篇文章里没有找到词表中的重点词汇。</div>
+        </div>
+      </div>
+
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head"><h2>命中词 <span id="hitCount" class="pill">0</span></h2></div>
+          <input id="hitFilter" class="field" placeholder="筛选命中的词…">
+          <div class="sortrow">
+            <select id="optSort" class="mini">
+              <option value="count">按出现次数</option>
+              <option value="alpha">按字母序</option>
+              <option value="order">按词表序</option>
+            </select>
+            <label class="toggle"><input type="checkbox" id="optOnlyStar"> 只看收藏</label>
+          </div>
+          <div id="hitList" class="hitlist"></div>
+          <div class="row end"><button id="btnExportList" class="btn ghost small">导出命中词表</button></div>
+        </div>
+        <div class="card tip">
+          <b>用法</b>
+          <p>点击文中<span class="hl-demo">高亮词</span>或右侧词条，即看音标、词性与中文释义；点 ☆ 收藏。</p>
+          <p>词表与 PDF / DOCX 解析组件全部内置，查词和标注无需联网；图片 OCR 首次使用需联网下载语言包。</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 查词 ================= -->
+  <section class="view" id="view-lookup" hidden>
+    <div class="narrow">
+      <div class="card">
+        <div class="card-head"><h2>查询词表</h2><span class="hint">支持英文拼写 / 前缀 / 中文释义</span></div>
+        <div class="row">
+          <input id="searchInput" class="field grow" placeholder="输入单词或中文，如 abate / 缩写 / ze…" autocomplete="off">
+          <button id="btnRandom" class="btn ghost">随机一词</button>
+          <label class="toggle"><input type="checkbox" id="optLookupStar"> 仅收藏</label>
+        </div>
+        <div id="searchMeta" class="status"></div>
+        <div id="searchList" class="searchlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 收藏 ================= -->
+  <section class="view" id="view-star" hidden>
+    <div class="narrow">
+      <div class="card">
+        <div class="card-head">
+          <h2>我的收藏 <span id="starCount" class="pill">0</span></h2>
+          <button id="btnExportStars" class="btn ghost small">导出收藏</button>
+        </div>
+        <div id="starList" class="searchlist"></div>
+        <div id="starEmpty" class="empty" hidden>还没有收藏。点击词条释义卡片里的 ☆ 即可加入。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="popover" class="popover" hidden></div>
+<div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true">
+  <div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="iconbtn" aria-label="关闭">✕</button></div>
+  <div id="modalBody" class="modal-body"></div>
+</div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="vocab.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
